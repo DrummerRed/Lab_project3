@@ -51,7 +51,7 @@ int get_menu_key()                              // Ожидание нажатия 1, 2 или Esc
         key = _getch();
         if (key == 0 || key == 224) // стрелки и F1-F12 приходят двумя кодами
         {
-            _getch();                       
+            _getch();
             continue;
         }
         else if (key == '1' || key == '2' || key == KEY_ESC)
@@ -107,7 +107,7 @@ bool input_file_name(string& name, bool output_name)              // Посимвольны
     while (!exit_flag)
     {
         int key = _getch();
-        if (key == 0 || key == 224)                         // Для спец клавиш
+        if (key == 0 || (key == 224 && _kbhit()))                         // Для спец клавиш
         {
             _getch();
             continue;
@@ -139,7 +139,7 @@ bool input_file_name(string& name, bool output_name)              // Посимвольны
     cout << "\n";
 
     if (result && !output_name)
-        add_txt(name);   
+        add_txt(name);
 
     return result;
 }
@@ -183,29 +183,30 @@ void search_rhymes_menu(string input_file, vector<stress_word>* d)              
             cout << "---------------------------\n";
             cout << "Предложений в тексте:      " << sentences.size() << "\n";
             cout << "Найдено деепричастий:      " << words.size() << "\n";
-            cout << "Найдено рифмующихся пар:   " << count_rhymes(&words) << "\n\n";
+            const auto pairs = find_rhyme_pairs(words);
+            cout << "Найдено рифмующихся пар:   " << pairs.size() << "\n\n";
 
             string report_file;
             if (input_report_name(report_file))          // Esc - отчет не сохраняем
             {
-                string rhymes_file = report_file + "_rhymes.txt";                           
+                string rhymes_file = report_file + "_rhymes.txt";
                 string sentences_file = report_file + "_sentences.txt";
-                bool rhymes_report = save_rhymes_report(report_file, &words);
-                bool sentences_report = save_sentences_report(report_file, &words, &sentences);
+                bool rhymes_report = save_rhymes_report(report_file, words, pairs);
+                bool sentences_report = save_sentences_report(report_file, words, sentences, pairs);
 
                 if (rhymes_report && sentences_report)
                 {
-                    string rhymes_file = report_file + "_rhymes.txt";                           
+                    string rhymes_file = report_file + "_rhymes.txt";
                     string sentences_file = report_file + "_sentences.txt";
                     cout << "\nФайлы \"" << rhymes_file << " и ";
                     cout << "\"" << sentences_file << "\" ";
                     cout << "успешно сохранены.\n";
                 }
-                else 
+                else
                 {
                     if (!rhymes_report)
-                        cout << "\nОшибка: не удалось создать файл \"" << rhymes_file << "\".\n";  
-                    if (!save_sentences_report(report_file, &words, &sentences)) 
+                        cout << "\nОшибка: не удалось создать файл \"" << rhymes_file << "\".\n";
+                    if (!sentences_report)
                         cout << "\nОшибка: не удалось создать файл \"" << sentences_file << "\".\n";
                 }
             }
@@ -268,7 +269,7 @@ int check_file(string report_file)                                  // Проверка 
     {
         if (code == 0)
             code = 2;
-        else 
+        else
             code = 3;
 
         sentences.close();
@@ -279,7 +280,7 @@ int check_file(string report_file)                                  // Проверка 
 
 void file_is_exist(string report_file, int code)                        // Вывод сообщения о существовании файла
 {
-    string rhymes_file = report_file + "_rhymes.txt";                      
+    string rhymes_file = report_file + "_rhymes.txt";
     string sentences_file = report_file + "_sentences.txt";
 
     if ((code == 1) || (code == 2))
@@ -288,7 +289,7 @@ void file_is_exist(string report_file, int code)                        // Вывод
             printf("\nОшибка! Файл \"%s\" уже существует!\n", rhymes_file.c_str());
         else if (code == 2)
             printf("\nОшибка! Файл \"%s\" уже существует!\n", sentences_file.c_str());
-        
+
         printf("Выберите другое имя или удалите данный файл!\n");
     }
     else if (code == 3)
